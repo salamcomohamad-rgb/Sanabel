@@ -1,0 +1,1379 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>نظام كاشير البناية - إدارة السكان والفواتير</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --panel:#0f1b33;
+      --card:#122040;
+      --text:#e9eefc;
+      --muted:#a9b7df;
+      --line:#243a77;
+      --accent:#8bd3ff;
+      --good:#46d39a;
+      --warn:#ffcc66;
+      --bad:#ff6b6b;
+      --btn:#1e2f5f;
+      --btn2:#1b2a52;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 14px;
+      --radius2: 10px;
+      --font: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--font);
+      background: radial-gradient(900px 500px at 10% 10%, #1a2a58 0%, transparent 55%),
+                  radial-gradient(900px 500px at 90% 30%, #0f2b4f 0%, transparent 60%),
+                  var(--bg);
+      color:var(--text);
+    }
+    header{
+      position:sticky; top:0; z-index:10;
+      backdrop-filter: blur(10px);
+      background: rgba(11,18,32,.65);
+      border-bottom:1px solid rgba(36,58,119,.55);
+    }
+    .wrap{max-width:1200px; margin:0 auto; padding:16px}
+    .topbar{
+      display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+    }
+    .brand{
+      display:flex; align-items:center; gap:12px;
+    }
+    .logo{
+      width:44px; height:44px; border-radius:12px;
+      background: linear-gradient(135deg, rgba(139,211,255,.25), rgba(70,211,154,.20));
+      border:1px solid rgba(139,211,255,.35);
+      box-shadow: var(--shadow);
+      display:grid; place-items:center;
+      font-weight:800;
+      color:var(--accent);
+    }
+    .title h1{font-size:18px; margin:0}
+    .title p{margin:2px 0 0; color:var(--muted); font-size:12px}
+
+    .tabs{
+      display:flex; gap:10px; flex-wrap:wrap;
+      margin-top:12px;
+    }
+    .tab{
+      border:1px solid rgba(36,58,119,.55);
+      background: rgba(18,32,64,.45);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:999px;
+      cursor:pointer;
+      transition:.15s transform, .15s background, .15s border;
+      font-size:14px;
+    }
+    .tab:hover{transform: translateY(-1px); border-color: rgba(139,211,255,.35)}
+    .tab.active{
+      background: linear-gradient(135deg, rgba(139,211,255,.20), rgba(70,211,154,.15));
+      border-color: rgba(139,211,255,.45);
+    }
+
+    main .grid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:16px;
+      padding:16px;
+    }
+    @media (max-width: 980px){
+      main .grid{grid-template-columns:1fr}
+    }
+
+    .card{
+      background: rgba(18,32,64,.60);
+      border:1px solid rgba(36,58,119,.55);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .head{
+      padding:14px 14px 10px;
+      display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+      border-bottom:1px solid rgba(36,58,119,.45);
+      background: rgba(15,27,51,.45);
+    }
+    .card .head h2{margin:0; font-size:15px}
+    .card .head .sub{color:var(--muted); font-size:12px}
+    .card .body{padding:14px}
+    .row{display:flex; gap:10px; flex-wrap:wrap}
+    .row > *{flex:1}
+    label{display:block; font-size:12px; color:var(--muted); margin:0 0 6px}
+    input, select, textarea{
+      width:100%;
+      padding:11px 12px;
+      border-radius: 12px;
+      border:1px solid rgba(36,58,119,.65);
+      background: rgba(11,18,32,.55);
+      color:var(--text);
+      outline:none;
+    }
+    textarea{min-height: 90px; resize:vertical}
+    input:focus, select:focus, textarea:focus{
+      border-color: rgba(139,211,255,.55);
+      box-shadow: 0 0 0 3px rgba(139,211,255,.12);
+    }
+    .btns{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px}
+    button{
+      border:1px solid rgba(36,58,119,.65);
+      background: rgba(30,47,95,.55);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      transition:.15s transform, .15s background, .15s border;
+      font-size:14px;
+    }
+    button:hover{transform: translateY(-1px); border-color: rgba(139,211,255,.35); background: rgba(30,47,95,.70)}
+    button.primary{
+      background: linear-gradient(135deg, rgba(139,211,255,.25), rgba(70,211,154,.18));
+      border-color: rgba(139,211,255,.45);
+    }
+    button.danger{
+      background: rgba(255,107,107,.10);
+      border-color: rgba(255,107,107,.40);
+    }
+    button.good{
+      background: rgba(70,211,154,.12);
+      border-color: rgba(70,211,154,.45);
+    }
+    button.warn{
+      background: rgba(255,204,102,.12);
+      border-color: rgba(255,204,102,.45);
+    }
+    .pill{
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      border:1px solid rgba(36,58,119,.55);
+      background: rgba(11,18,32,.40);
+      color:var(--muted);
+      display:inline-flex; gap:6px; align-items:center;
+    }
+    .pill.good{color:var(--good); border-color: rgba(70,211,154,.45); background: rgba(70,211,154,.10)}
+    .pill.bad{color:var(--bad); border-color: rgba(255,107,107,.45); background: rgba(255,107,107,.10)}
+    .pill.warn{color:var(--warn); border-color: rgba(255,204,102,.45); background: rgba(255,204,102,.10)}
+    table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      overflow:hidden;
+      border:1px solid rgba(36,58,119,.55);
+      border-radius: 12px;
+    }
+    th, td{
+      padding:10px 10px;
+      border-bottom:1px solid rgba(36,58,119,.35);
+      font-size:13px;
+      vertical-align:top;
+    }
+    th{
+      color:var(--muted);
+      font-weight:600;
+      background: rgba(15,27,51,.45);
+    }
+    tr:last-child td{border-bottom:none}
+    .actions{display:flex; gap:8px; flex-wrap:wrap}
+    .actions button{padding:8px 10px; font-size:12px; border-radius:10px}
+    .muted{color:var(--muted)}
+    .totals{
+      display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;
+      padding:12px; border:1px dashed rgba(139,211,255,.35); border-radius:12px;
+      background: rgba(11,18,32,.35);
+      margin-top:12px;
+    }
+    .totals .sum{font-size:18px; font-weight:800; color:var(--accent)}
+    .note{
+      font-size:12px; color:var(--muted); margin-top:10px; line-height:1.6
+    }
+
+    /* شاشة الطباعة */
+    @media print{
+      body{background:#fff; color:#000}
+      header, .tabs, .no-print{display:none !important}
+      .wrap{max-width:900px}
+      .card{box-shadow:none; border:1px solid #ccc; background:#fff}
+      .card .head{background:#f6f6f6; border-bottom:1px solid #ddd}
+      table{border:1px solid #ccc}
+      th{background:#f2f2f2; color:#000}
+      th,td{border-bottom:1px solid #ddd; color:#000}
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">🏢</div>
+        <div class="title">
+          <h1>نظام كاشير البناية</h1>
+          <p>إدارة السكان • إنشاء الفواتير • حفظ • طباعة • تسديد</p>
+        </div>
+      </div>
+      <div class="row" style="max-width:520px; width:100%">
+        <div>
+          <label>بحث سريع</label>
+          <input id="globalSearch" placeholder="ابحث باسم الساكن أو رقم الوحدة أو رقم الفاتورة..." />
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs no-print">
+      <button class="tab active" data-view="invoices">إنشاء فاتورة</button>
+      <button class="tab" data-view="residents">إدارة السكان</button>
+      <button class="tab" data-view="history">الفواتير السابقة</button>
+      <button class="tab" data-view="paid">الفواتير المسددة</button>
+      <button class="tab" data-view="settings">إعدادات ونسخ احتياطي</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <!-- VIEW: إنشاء فاتورة -->
+    <section id="view-invoices" class="grid">
+      <div class="card">
+        <div class="head">
+          <div>
+            <h2>إنشاء فاتورة جديدة</h2>
+            <div class="sub">اختر الساكن وأضف البنود ثم احفظ الفاتورة</div>
+          </div>
+          <div class="pill" id="invoiceMetaPill">رقم الفاتورة: <b id="nextInvoiceNo"></b></div>
+        </div>
+
+        <div class="body">
+          <div class="row">
+            <div>
+              <label>السكان</label>
+              <select id="residentSelect"></select>
+            </div>
+            <div>
+              <label>تاريخ الفاتورة</label>
+              <input id="invoiceDate" type="date" />
+            </div>
+            <div>
+              <label>ملاحظة (اختياري)</label>
+              <input id="invoiceNote" placeholder="مثال: اشتراك شهر 12 + كهرباء المصعد..." />
+            </div>
+          </div>
+
+          <div style="margin-top:14px">
+            <div class="row">
+              <div>
+                <label>البند / الخدمة</label>
+                <input id="itemName" placeholder="مثال: اشتراك لجنة البناية" />
+              </div>
+              <div style="max-width:220px">
+                <label>المبلغ ($)</label>
+                <input id="itemAmount" type="number" step="0.01" placeholder="0" />
+              </div>
+              <div style="max-width:220px; align-self:end">
+                <button class="primary" id="addItemBtn">إضافة بند</button>
+              </div>
+            </div>
+
+            <div class="note">يمكنك إضافة أكثر من بند داخل نفس الفاتورة (اشتراك + كهرباء المصعد + أي خدمات أخرى).</div>
+
+            <div style="margin-top:12px; overflow:auto">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:55%">البند</th>
+                    <th style="width:25%">المبلغ</th>
+                    <th style="width:20%">إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="itemsTbody">
+                  <tr><td class="muted" colspan="3">لم يتم إضافة بنود بعد.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="totals">
+              <div class="muted">المجموع الكلي</div>
+              <div class="sum" id="invoiceTotal">$0.00</div>
+            </div>
+
+            <div class="btns no-print">
+              <button class="primary" id="saveInvoiceBtn">حفظ الفاتورة</button>
+              <button id="clearInvoiceBtn">تفريغ</button>
+              <button class="warn" id="printDraftBtn">طباعة (مسودة)</button>
+            </div>
+
+            <div class="note">
+              <b>مهم:</b> هذا النظام يخزن البيانات على نفس الجهاز/المتصفح. إذا فتحت على جهاز آخر لن تظهر البيانات إلا إذا عملت استيراد من النسخة الاحتياطية.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="head">
+          <div>
+            <h2>ملخص سريع</h2>
+            <div class="sub">إحصاءات الفواتير والسكان</div>
+          </div>
+        </div>
+        <div class="body" id="quickStats"></div>
+      </div>
+    </section>
+
+    <!-- VIEW: إدارة السكان -->
+    <section id="view-residents" class="grid" style="display:none">
+      <div class="card">
+        <div class="head">
+          <div>
+            <h2>إضافة / تعديل ساكن</h2>
+            <div class="sub">أدخل الاسم ورقم الوحدة (وباختياري رقم الهاتف)</div>
+          </div>
+          <div class="pill">إجمالي السكان: <b id="resCount">0</b></div>
+        </div>
+        <div class="body">
+          <input type="hidden" id="editResidentId" />
+          <div class="row">
+            <div>
+              <label>اسم الساكن</label>
+              <input id="resName" placeholder="مثال: محمد سلام" />
+            </div>
+            <div>
+              <label>رقم الوحدة</label>
+              <input id="resUnit" placeholder="مثال: A-3 أو 12" />
+            </div>
+            <div>
+              <label>رقم الهاتف (اختياري)</label>
+              <input id="resPhone" placeholder="مثال: 03xxxxxx" />
+            </div>
+          </div>
+          <div class="btns no-print">
+            <button class="primary" id="saveResidentBtn">حفظ الساكن</button>
+            <button id="resetResidentBtn">جديد</button>
+          </div>
+          <div class="note">نصيحة: اجعل رقم الوحدة فريدًا لتسهيل البحث.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="head">
+          <div>
+            <h2>قائمة السكان</h2>
+            <div class="sub">بحث وتعديل وحذف</div>
+          </div>
+        </div>
+        <div class="body">
+          <div class="row">
+            <div>
+              <label>بحث داخل السكان</label>
+              <input id="residentSearch" placeholder="ابحث بالاسم أو رقم الوحدة..." />
+            </div>
+          </div>
+
+          <div style="margin-top:12px; overflow:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>الاسم</th>
+                  <th>رقم الوحدة</th>
+                  <th>الهاتف</th>
+                  <th>الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="residentsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: الفواتير السابقة -->
+    <section id="view-history" class="grid" style="display:none">
+      <div class="card">
+        <div class="head">
+          <div>
+            <h2>قائمة الفواتير</h2>
+            <div class="sub">عرض/بحث/تعديل/طباعة/تسديد</div>
+          </div>
+          <div class="pill">إجمالي الفواتير: <b id="invCount">0</b></div>
+        </div>
+        <div class="body">
+          <div class="row">
+            <div>
+              <label>بحث داخل الفواتير</label>
+              <input id="invoiceSearch" placeholder="ابحث برقم الفاتورة أو الساكن أو الوحدة..." />
+            </div>
+            <div style="max-width:260px">
+              <label>فلتر الحالة</label>
+              <select id="invoiceStatusFilter">
+                <option value="all">الكل</option>
+                <option value="unpaid">غير مسددة</option>
+                <option value="paid">مسددة</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-top:12px; overflow:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>رقم</th>
+                  <th>الساكن</th>
+                  <th>الوحدة</th>
+                  <th>المجموع</th>
+                  <th>التاريخ</th>
+                  <th>الحالة</th>
+                  <th>الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="invoicesTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="invoicePreviewCard">
+        <div class="head">
+          <div>
+            <h2>معاينة الفاتورة</h2>
+            <div class="sub">اختر فاتورة من الجدول للعرض والطباعة</div>
+          </div>
+          <span class="pill" id="previewPill">لا يوجد</span>
+        </div>
+        <div class="body" id="previewArea">
+          <div class="muted">لم يتم اختيار أي فاتورة بعد.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: الفواتير المسددة -->
+    <section id="view-paid" class="grid" style="display:none">
+      <div class="card">
+        <div class="head">
+          <div>
+            <h2>الفواتير المسددة</h2>
+            <div class="sub">قائمة الفواتير التي تم تسديدها</div>
+          </div>
+        </div>
+        <div class="body">
+          <div style="overflow:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>رقم</th>
+                  <th>الساكن</th>
+                  <th>الوحدة</th>
+                  <th>المجموع</th>
+                  <th>تاريخ الفاتورة</th>
+                  <th>تاريخ التسديد</th>
+                  <th>الإجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="paidTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="head">
+          <div>
+            <h2>مجموع المسدد</h2>
+            <div class="sub">حسب الفواتير المسددة</div>
+          </div>
+        </div>
+        <div class="body" id="paidSummary"></div>
+      </div>
+    </section>
+
+    <!-- VIEW: إعدادات -->
+    <section id="view-settings" class="grid" style="display:none">
+      <div class="card">
+        <div class="head">
+          <div>
+            <h2>نسخ احتياطي / استيراد</h2>
+            <div class="sub">احفظ بياناتك في ملف واستوردها عند الحاجة</div>
+          </div>
+        </div>
+        <div class="body">
+          <div class="btns no-print">
+            <button class="primary" id="exportBtn">تصدير البيانات (JSON)</button>
+            <label style="display:inline-block">
+              <input id="importFile" type="file" accept="application/json" style="display:none" />
+              <button id="importBtn">استيراد البيانات</button>
+            </label>
+            <button class="danger" id="wipeBtn">مسح كل البيانات</button>
+          </div>
+          <div class="note">
+            - التصدير ينشئ ملف JSON على جهازك. <br/>
+            - الاستيراد يستبدل البيانات الحالية بالملف الذي تختاره. <br/>
+            - مسح البيانات لا يمكن التراجع عنه.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="head">
+          <div>
+            <h2>إعدادات بسيطة</h2>
+            <div class="sub">اسم البناية يظهر في الطباعة</div>
+          </div>
+        </div>
+        <div class="body">
+          <div class="row">
+            <div>
+              <label>اسم البناية</label>
+              <input id="buildingName" placeholder="مثال: بناية الورد - طريق الجديدة" />
+            </div>
+            <div>
+              <label>عملة العرض</label>
+              <select id="currencySel">
+                <option value="$">$ (دولار)</option>
+                <option value="LBP">LBP (ليرة)</option>
+              </select>
+            </div>
+          </div>
+          <div class="btns no-print">
+            <button class="primary" id="saveSettingsBtn">حفظ الإعدادات</button>
+          </div>
+          <div class="note">إذا أردت لاحقاً إضافة شعار أو QR أو توقيع… أقدر أضيفهم لك داخل قالب الطباعة.</div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script>
+/** =========================
+ *  تخزين محلي (LocalStorage)
+ *  ========================= */
+const DB_KEY = "buildingCashierDB_v1";
+
+const defaultDB = {
+  settings: { buildingName: "البناية", currency: "$" },
+  residents: [
+    // مثال افتراضي (يمكنك حذفه)
+    { id: uid(), name: "ساكن تجريبي", unit: "1", phone: "" }
+  ],
+  invoices: [
+    // invoices: {id,no,residentId,date,note,items:[{name,amount}], total,status, paidAt}
+  ],
+  invoiceCounter: 1
+};
+
+function loadDB(){
+  const raw = localStorage.getItem(DB_KEY);
+  if(!raw){
+    saveDB(defaultDB);
+    return structuredClone(defaultDB);
+  }
+  try{
+    const db = JSON.parse(raw);
+    // تطبيع بسيط
+    db.settings ||= structuredClone(defaultDB.settings);
+    db.residents ||= [];
+    db.invoices ||= [];
+    db.invoiceCounter ||= 1;
+    return db;
+  }catch(e){
+    console.warn("DB parse error", e);
+    saveDB(defaultDB);
+    return structuredClone(defaultDB);
+  }
+}
+function saveDB(db){
+  localStorage.setItem(DB_KEY, JSON.stringify(db));
+}
+function uid(){
+  return Math.random().toString(36).slice(2) + Date.now().toString(36);
+}
+
+/** =========================
+ *  عناصر الواجهة
+ *  ========================= */
+const tabs = [...document.querySelectorAll(".tab")];
+const views = {
+  invoices: document.getElementById("view-invoices"),
+  residents: document.getElementById("view-residents"),
+  history: document.getElementById("view-history"),
+  paid: document.getElementById("view-paid"),
+  settings: document.getElementById("view-settings"),
+};
+
+const globalSearch = document.getElementById("globalSearch");
+
+// إنشاء فاتورة
+const residentSelect = document.getElementById("residentSelect");
+const invoiceDate = document.getElementById("invoiceDate");
+const invoiceNote = document.getElementById("invoiceNote");
+const itemName = document.getElementById("itemName");
+const itemAmount = document.getElementById("itemAmount");
+const addItemBtn = document.getElementById("addItemBtn");
+const itemsTbody = document.getElementById("itemsTbody");
+const invoiceTotal = document.getElementById("invoiceTotal");
+const saveInvoiceBtn = document.getElementById("saveInvoiceBtn");
+const clearInvoiceBtn = document.getElementById("clearInvoiceBtn");
+const printDraftBtn = document.getElementById("printDraftBtn");
+const nextInvoiceNoEl = document.getElementById("nextInvoiceNo");
+const quickStats = document.getElementById("quickStats");
+
+// السكان
+const resCount = document.getElementById("resCount");
+const editResidentId = document.getElementById("editResidentId");
+const resName = document.getElementById("resName");
+const resUnit = document.getElementById("resUnit");
+const resPhone = document.getElementById("resPhone");
+const saveResidentBtn = document.getElementById("saveResidentBtn");
+const resetResidentBtn = document.getElementById("resetResidentBtn");
+const residentSearch = document.getElementById("residentSearch");
+const residentsTbody = document.getElementById("residentsTbody");
+
+// الفواتير السابقة
+const invCount = document.getElementById("invCount");
+const invoiceSearch = document.getElementById("invoiceSearch");
+const invoiceStatusFilter = document.getElementById("invoiceStatusFilter");
+const invoicesTbody = document.getElementById("invoicesTbody");
+const previewArea = document.getElementById("previewArea");
+const previewPill = document.getElementById("previewPill");
+
+// المسدد
+const paidTbody = document.getElementById("paidTbody");
+const paidSummary = document.getElementById("paidSummary");
+
+// إعدادات
+const exportBtn = document.getElementById("exportBtn");
+const importBtn = document.getElementById("importBtn");
+const importFile = document.getElementById("importFile");
+const wipeBtn = document.getElementById("wipeBtn");
+const buildingName = document.getElementById("buildingName");
+const currencySel = document.getElementById("currencySel");
+const saveSettingsBtn = document.getElementById("saveSettingsBtn");
+
+/** =========================
+ *  حالة إنشاء فاتورة (قبل الحفظ)
+ *  ========================= */
+let db = loadDB();
+let draftItems = [];
+
+function currency(){ return db.settings?.currency || "$"; }
+function fmtMoney(n){
+  const sym = currency();
+  const val = (Number(n||0)).toFixed(2);
+  // إذا LBP ممكن تحب بدون فاصلة—اتركها كما هي الآن
+  return sym === "LBP" ? `LBP ${Number(n||0).toLocaleString("en-US")}` : `${sym}${val}`;
+}
+function todayISO(){
+  const d = new Date();
+  const tz = new Date(d.getTime() - d.getTimezoneOffset()*60000);
+  return tz.toISOString().slice(0,10);
+}
+
+/** =========================
+ *  التنقل بين الصفحات
+ *  ========================= */
+function setView(name){
+  Object.entries(views).forEach(([k,el]) => el.style.display = (k===name ? "" : "none"));
+  tabs.forEach(t => t.classList.toggle("active", t.dataset.view === name));
+  // تحديثات مرافقة
+  renderAll();
+}
+tabs.forEach(t => t.addEventListener("click", () => setView(t.dataset.view)));
+
+/** =========================
+ *  السكان
+ *  ========================= */
+function residentLabel(r){
+  return `${r.name} — وحدة: ${r.unit || "-"}`;
+}
+function renderResidentSelect(){
+  const list = db.residents.slice().sort((a,b)=> (a.unit||"").localeCompare(b.unit||"", "ar"));
+  residentSelect.innerHTML = "";
+  if(list.length === 0){
+    const opt = document.createElement("option");
+    opt.value = "";
+    opt.textContent = "لا يوجد سكان — اذهب لإدارة السكان وأضف ساكن";
+    residentSelect.appendChild(opt);
+    residentSelect.disabled = true;
+    return;
+  }
+  residentSelect.disabled = false;
+  list.forEach(r=>{
+    const opt = document.createElement("option");
+    opt.value = r.id;
+    opt.textContent = residentLabel(r);
+    residentSelect.appendChild(opt);
+  });
+}
+function renderResidentsTable(){
+  const q = (residentSearch.value || "").trim().toLowerCase();
+  const list = db.residents
+    .filter(r => {
+      if(!q) return true;
+      return (r.name||"").toLowerCase().includes(q) ||
+             (r.unit||"").toLowerCase().includes(q) ||
+             (r.phone||"").toLowerCase().includes(q);
+    })
+    .sort((a,b)=> (a.unit||"").localeCompare(b.unit||"", "ar"));
+  resCount.textContent = db.residents.length;
+
+  residentsTbody.innerHTML = "";
+  if(list.length === 0){
+    residentsTbody.innerHTML = `<tr><td class="muted" colspan="4">لا يوجد نتائج.</td></tr>`;
+    return;
+  }
+  for(const r of list){
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${escapeHtml(r.name||"")}</td>
+      <td>${escapeHtml(r.unit||"")}</td>
+      <td>${escapeHtml(r.phone||"")}</td>
+      <td>
+        <div class="actions no-print">
+          <button class="warn" data-act="edit" data-id="${r.id}">تعديل</button>
+          <button class="danger" data-act="del" data-id="${r.id}">حذف</button>
+        </div>
+      </td>
+    `;
+    residentsTbody.appendChild(tr);
+  }
+}
+residentsTbody.addEventListener("click", (e)=>{
+  const btn = e.target.closest("button");
+  if(!btn) return;
+  const id = btn.dataset.id;
+  const act = btn.dataset.act;
+  const r = db.residents.find(x=>x.id===id);
+  if(!r) return;
+
+  if(act==="edit"){
+    editResidentId.value = r.id;
+    resName.value = r.name || "";
+    resUnit.value = r.unit || "";
+    resPhone.value = r.phone || "";
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  if(act==="del"){
+    // منع حذف ساكن لديه فواتير
+    const hasInv = db.invoices.some(inv => inv.residentId === id);
+    if(hasInv){
+      alert("لا يمكن حذف هذا الساكن لأنه مرتبط بفواتير. احذف الفواتير أولاً أو اتركه.");
+      return;
+    }
+    if(confirm("هل أنت متأكد من حذف الساكن؟")){
+      db.residents = db.residents.filter(x=>x.id!==id);
+      saveDB(db);
+      renderAll();
+    }
+  }
+});
+saveResidentBtn.addEventListener("click", ()=>{
+  const name = resName.value.trim();
+  const unit = resUnit.value.trim();
+  const phone = resPhone.value.trim();
+  if(!name || !unit){
+    alert("الرجاء إدخال اسم الساكن ورقم الوحدة.");
+    return;
+  }
+
+  const id = editResidentId.value;
+  // منع تكرار رقم الوحدة (اختياري لكن مفيد)
+  const unitTaken = db.residents.some(r => r.unit?.trim()===unit && r.id!==id);
+  if(unitTaken){
+    if(!confirm("رقم الوحدة موجود مسبقاً. هل تريد المتابعة؟")) return;
+  }
+
+  if(id){
+    const r = db.residents.find(x=>x.id===id);
+    if(r){
+      r.name = name; r.unit = unit; r.phone = phone;
+    }
+  }else{
+    db.residents.push({id: uid(), name, unit, phone});
+  }
+  saveDB(db);
+  resetResidentForm();
+  renderAll();
+});
+function resetResidentForm(){
+  editResidentId.value = "";
+  resName.value = "";
+  resUnit.value = "";
+  resPhone.value = "";
+}
+resetResidentBtn.addEventListener("click", resetResidentForm);
+residentSearch.addEventListener("input", renderResidentsTable);
+
+/** =========================
+ *  إنشاء فاتورة
+ *  ========================= */
+function calcDraftTotal(){
+  return draftItems.reduce((s,it)=> s + Number(it.amount||0), 0);
+}
+function renderDraftItems(){
+  itemsTbody.innerHTML = "";
+  if(draftItems.length === 0){
+    itemsTbody.innerHTML = `<tr><td class="muted" colspan="3">لم يتم إضافة بنود بعد.</td></tr>`;
+  }else{
+    draftItems.forEach((it, idx)=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${escapeHtml(it.name)}</td>
+        <td>${fmtMoney(it.amount)}</td>
+        <td>
+          <div class="actions no-print">
+            <button class="warn" data-act="edit" data-idx="${idx}">تعديل</button>
+            <button class="danger" data-act="del" data-idx="${idx}">حذف</button>
+          </div>
+        </td>
+      `;
+      itemsTbody.appendChild(tr);
+    });
+  }
+  invoiceTotal.textContent = fmtMoney(calcDraftTotal());
+}
+addItemBtn.addEventListener("click", ()=>{
+  const name = itemName.value.trim();
+  const amt = Number(itemAmount.value);
+  if(!name || !isFinite(amt)){
+    alert("الرجاء إدخال اسم البند والمبلغ بشكل صحيح.");
+    return;
+  }
+  draftItems.push({name, amount: amt});
+  itemName.value = "";
+  itemAmount.value = "";
+  renderDraftItems();
+  updateStats();
+});
+itemsTbody.addEventListener("click", (e)=>{
+  const btn = e.target.closest("button");
+  if(!btn) return;
+  const idx = Number(btn.dataset.idx);
+  const act = btn.dataset.act;
+  if(!Number.isFinite(idx)) return;
+  if(act==="del"){
+    draftItems.splice(idx,1);
+    renderDraftItems();
+    updateStats();
+  }
+  if(act==="edit"){
+    const it = draftItems[idx];
+    const newName = prompt("تعديل اسم البند:", it.name);
+    if(newName===null) return;
+    const newAmtStr = prompt("تعديل المبلغ:", String(it.amount));
+    if(newAmtStr===null) return;
+    const newAmt = Number(newAmtStr);
+    if(!newName.trim() || !isFinite(newAmt)){
+      alert("قيمة غير صحيحة.");
+      return;
+    }
+    it.name = newName.trim();
+    it.amount = newAmt;
+    renderDraftItems();
+    updateStats();
+  }
+});
+
+function nextInvoiceNo(){
+  // تنسيق: 0001
+  const n = Number(db.invoiceCounter || 1);
+  return String(n).padStart(4, "0");
+}
+function resetInvoiceDraft(){
+  draftItems = [];
+  invoiceNote.value = "";
+  invoiceDate.value = todayISO();
+  renderDraftItems();
+  nextInvoiceNoEl.textContent = nextInvoiceNo();
+}
+clearInvoiceBtn.addEventListener("click", ()=>{
+  if(draftItems.length===0 && !invoiceNote.value.trim()) return;
+  if(confirm("تفريغ الفاتورة الحالية؟")){
+    resetInvoiceDraft();
+  }
+});
+saveInvoiceBtn.addEventListener("click", ()=>{
+  if(db.residents.length===0){
+    alert("لا يوجد سكان. أضف سكان أولاً.");
+    return;
+  }
+  const residentId = residentSelect.value;
+  if(!residentId){
+    alert("الرجاء اختيار ساكن.");
+    return;
+  }
+  if(draftItems.length===0){
+    alert("أضف بند واحد على الأقل.");
+    return;
+  }
+  const date = invoiceDate.value || todayISO();
+  const note = invoiceNote.value.trim();
+  const total = calcDraftTotal();
+
+  const inv = {
+    id: uid(),
+    no: nextInvoiceNo(),
+    residentId,
+    date,
+    note,
+    items: structuredClone(draftItems),
+    total,
+    status: "unpaid",
+    paidAt: null
+  };
+  db.invoices.push(inv);
+  db.invoiceCounter = Number(db.invoiceCounter||1) + 1;
+  saveDB(db);
+  resetInvoiceDraft();
+  renderAll();
+  setView("history");
+  selectInvoice(inv.id);
+});
+printDraftBtn.addEventListener("click", ()=>{
+  // طباعة مسودة من الفاتورة الحالية
+  const residentId = residentSelect.value;
+  const resident = db.residents.find(r=>r.id===residentId);
+  const tmp = {
+    id: "draft",
+    no: "مسودة",
+    residentId,
+    date: invoiceDate.value || todayISO(),
+    note: invoiceNote.value.trim(),
+    items: structuredClone(draftItems),
+    total: calcDraftTotal(),
+    status: "unpaid",
+    paidAt: null
+  };
+  previewArea.innerHTML = renderInvoiceHTML(tmp, resident, true);
+  previewPill.textContent = "مسودة";
+  window.print();
+});
+
+/** =========================
+ *  الفواتير (قائمة + معاينة)
+ *  ========================= */
+let selectedInvoiceId = null;
+
+function invoiceRow(inv){
+  const r = db.residents.find(x=>x.id===inv.residentId) || {name:"(غير موجود)", unit:"-"};
+  const statusPill = inv.status==="paid"
+    ? `<span class="pill good">مسددة</span>`
+    : `<span class="pill bad">غير مسددة</span>`;
+  return `
+    <tr data-id="${inv.id}">
+      <td><b>${escapeHtml(inv.no)}</b></td>
+      <td>${escapeHtml(r.name||"")}</td>
+      <td>${escapeHtml(r.unit||"")}</td>
+      <td>${fmtMoney(inv.total)}</td>
+      <td>${escapeHtml(inv.date||"")}</td>
+      <td>${statusPill}</td>
+      <td>
+        <div class="actions no-print">
+          <button class="primary" data-act="view" data-id="${inv.id}">عرض</button>
+          <button class="warn" data-act="edit" data-id="${inv.id}">تعديل</button>
+          ${inv.status==="paid"
+            ? `<button class="warn" data-act="unpay" data-id="${inv.id}">إلغاء التسديد</button>`
+            : `<button class="good" data-act="pay" data-id="${inv.id}">تسديد</button>`
+          }
+          <button data-act="print" data-id="${inv.id}">طباعة</button>
+          <button class="danger" data-act="del" data-id="${inv.id}">حذف</button>
+        </div>
+      </td>
+    </tr>
+  `;
+}
+
+function renderInvoicesTable(){
+  const q = (invoiceSearch.value || globalSearch.value || "").trim().toLowerCase();
+  const st = invoiceStatusFilter.value;
+
+  let list = db.invoices.slice().sort((a,b)=> (b.date||"").localeCompare(a.date||""));
+  if(st !== "all") list = list.filter(x=>x.status === st);
+
+  if(q){
+    list = list.filter(inv=>{
+      const r = db.residents.find(x=>x.id===inv.residentId) || {};
+      return (inv.no||"").toLowerCase().includes(q) ||
+             (r.name||"").toLowerCase().includes(q) ||
+             (r.unit||"").toLowerCase().includes(q) ||
+             (inv.note||"").toLowerCase().includes(q);
+    });
+  }
+
+  invCount.textContent = db.invoices.length;
+  invoicesTbody.innerHTML = list.length
+    ? list.map(invoiceRow).join("")
+    : `<tr><td class="muted" colspan="7">لا يوجد فواتير.</td></tr>`;
+}
+function selectInvoice(id){
+  selectedInvoiceId = id;
+  const inv = db.invoices.find(x=>x.id===id);
+  if(!inv){
+    previewArea.innerHTML = `<div class="muted">الفاتورة غير موجودة.</div>`;
+    previewPill.textContent = "لا يوجد";
+    return;
+  }
+  const r = db.residents.find(x=>x.id===inv.residentId) || {name:"(غير موجود)", unit:"-"};
+  previewArea.innerHTML = renderInvoiceHTML(inv, r, false);
+  previewPill.textContent = `#${inv.no}`;
+}
+invoicesTbody.addEventListener("click", (e)=>{
+  const btn = e.target.closest("button");
+  const row = e.target.closest("tr");
+  if(row?.dataset?.id && !btn){
+    selectInvoice(row.dataset.id);
+    return;
+  }
+  if(!btn) return;
+
+  const id = btn.dataset.id;
+  const act = btn.dataset.act;
+  const inv = db.invoices.find(x=>x.id===id);
+  if(!inv) return;
+
+  if(act==="view"){
+    selectInvoice(id);
+    return;
+  }
+  if(act==="print"){
+    selectInvoice(id);
+    window.print();
+    return;
+  }
+  if(act==="del"){
+    if(confirm("حذف الفاتورة نهائياً؟")){
+      db.invoices = db.invoices.filter(x=>x.id!==id);
+      saveDB(db);
+      if(selectedInvoiceId===id) selectedInvoiceId=null;
+      renderAll();
+    }
+    return;
+  }
+  if(act==="pay"){
+    inv.status = "paid";
+    inv.paidAt = todayISO();
+    saveDB(db);
+    renderAll();
+    selectInvoice(id);
+    return;
+  }
+  if(act==="unpay"){
+    inv.status = "unpaid";
+    inv.paidAt = null;
+    saveDB(db);
+    renderAll();
+    selectInvoice(id);
+    return;
+  }
+  if(act==="edit"){
+    // تعديل الفاتورة عبر نافذة بسيطة
+    // 1) تعديل التاريخ
+    const newDate = prompt("تعديل تاريخ الفاتورة (YYYY-MM-DD):", inv.date || "");
+    if(newDate===null) return;
+    // 2) تعديل ملاحظة
+    const newNote = prompt("تعديل الملاحظة:", inv.note || "");
+    if(newNote===null) return;
+
+    inv.date = (newDate || "").trim() || inv.date;
+    inv.note = (newNote || "").trim();
+
+    // 3) تعديل البنود: طريقة سريعة (حذف/إضافة)
+    if(confirm("هل تريد تعديل البنود أيضاً؟ (نعم لتعديل البنود)")){
+      // نقل البنود إلى المسودة لتعديلها ثم إعادة حفظها
+      setView("invoices");
+      residentSelect.value = inv.residentId;
+      invoiceDate.value = inv.date || todayISO();
+      invoiceNote.value = inv.note || "";
+      draftItems = structuredClone(inv.items || []);
+      renderDraftItems();
+
+      alert("تم تحميل الفاتورة في شاشة إنشاء فاتورة. بعد التعديل اضغط (حفظ الفاتورة) وستُحفظ كفاتورة جديدة. إذا تريد تعديلها بدون إنشاء جديدة، قلّي أضيف زر (تحديث نفس الفاتورة).");
+      // خيار احترافي لاحقاً: تحديث نفس الفاتورة بدل إنشاء جديدة
+    } else {
+      // إعادة حساب المجموع
+      inv.total = (inv.items||[]).reduce((s,it)=> s + Number(it.amount||0), 0);
+      saveDB(db);
+      renderAll();
+      selectInvoice(id);
+    }
+    return;
+  }
+});
+
+invoiceSearch.addEventListener("input", renderInvoicesTable);
+invoiceStatusFilter.addEventListener("change", renderInvoicesTable);
+
+/** =========================
+ *  الفواتير المسددة
+ *  ========================= */
+function renderPaid(){
+  const list = db.invoices.filter(x=>x.status==="paid").sort((a,b)=> (b.paidAt||"").localeCompare(a.paidAt||""));
+  paidTbody.innerHTML = list.length ? "" : `<tr><td class="muted" colspan="7">لا يوجد فواتير مسددة.</td></tr>`;
+
+  let sum = 0;
+  for(const inv of list){
+    const r = db.residents.find(x=>x.id===inv.residentId) || {name:"(غير موجود)", unit:"-"};
+    sum += Number(inv.total||0);
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><b>${escapeHtml(inv.no)}</b></td>
+      <td>${escapeHtml(r.name||"")}</td>
+      <td>${escapeHtml(r.unit||"")}</td>
+      <td>${fmtMoney(inv.total)}</td>
+      <td>${escapeHtml(inv.date||"")}</td>
+      <td>${escapeHtml(inv.paidAt||"")}</td>
+      <td>
+        <div class="actions no-print">
+          <button class="primary" data-act="view" data-id="${inv.id}">عرض</button>
+          <button data-act="print" data-id="${inv.id}">طباعة</button>
+        </div>
+      </td>
+    `;
+    paidTbody.appendChild(tr);
+  }
+
+  paidSummary.innerHTML = `
+    <div class="totals">
+      <div class="muted">عدد الفواتير المسددة</div>
+      <div class="sum">${list.length}</div>
+    </div>
+    <div class="totals" style="margin-top:10px">
+      <div class="muted">مجموع المسدد</div>
+      <div class="sum">${fmtMoney(sum)}</div>
+    </div>
+  `;
+}
+paidTbody.addEventListener("click", (e)=>{
+  const btn = e.target.closest("button");
+  if(!btn) return;
+  const id = btn.dataset.id;
+  const act = btn.dataset.act;
+  if(act==="view"){ setView("history"); selectInvoice(id); }
+  if(act==="print"){ setView("history"); selectInvoice(id); window.print(); }
+});
+
+/** =========================
+ *  إعدادات / نسخ احتياطي
+ *  ========================= */
+function renderSettings(){
+  buildingName.value = db.settings?.buildingName || "البناية";
+  currencySel.value = db.settings?.currency || "$";
+}
+saveSettingsBtn.addEventListener("click", ()=>{
+  db.settings.buildingName = buildingName.value.trim() || "البناية";
+  db.settings.currency = currencySel.value;
+  saveDB(db);
+  renderAll();
+  alert("تم حفظ الإعدادات.");
+});
+
+exportBtn.addEventListener("click", ()=>{
+  const data = JSON.stringify(db, null, 2);
+  const blob = new Blob([data], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `نسخة_احتياطية_كاشير_البناية_${todayISO()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+});
+
+importBtn.addEventListener("click", ()=>{
+  importFile.click();
+});
+importFile.addEventListener("change", async ()=>{
+  const file = importFile.files?.[0];
+  if(!file) return;
+  try{
+    const text = await file.text();
+    const data = JSON.parse(text);
+    if(!data || typeof data !== "object") throw new Error("ملف غير صالح");
+    if(!confirm("سيتم استبدال البيانات الحالية بالملف المستورد. متابعة؟")) return;
+    db = data;
+    // تطبيع
+    db.settings ||= structuredClone(defaultDB.settings);
+    db.residents ||= [];
+    db.invoices ||= [];
+    db.invoiceCounter ||= 1;
+    saveDB(db);
+    resetInvoiceDraft();
+    renderAll();
+    alert("تم الاستيراد بنجاح.");
+  }catch(e){
+    alert("فشل الاستيراد: ملف غير صالح.");
+  }finally{
+    importFile.value = "";
+  }
+});
+
+wipeBtn.addEventListener("click", ()=>{
+  if(confirm("تحذير: سيتم مسح كل البيانات نهائياً. هل أنت متأكد؟")){
+    localStorage.removeItem(DB_KEY);
+    db = loadDB();
+    resetInvoiceDraft();
+    renderAll();
+  }
+});
+
+/** =========================
+ *  بحث عام
+ *  ========================= */
+globalSearch.addEventListener("input", ()=>{
+  // يؤثر على شاشة الفواتير السابقة أيضاً
+  renderInvoicesTable();
+  renderResidentsTable();
+});
+
+/** =========================
+ *  HTML الطباعة / المعاينة
+ *  ========================= */
+function renderInvoiceHTML(inv, resident, isDraft){
+  const bName = escapeHtml(db.settings?.buildingName || "البناية");
+  const rName = escapeHtml(resident?.name || "");
+  const rUnit = escapeHtml(resident?.unit || "");
+  const rPhone = escapeHtml(resident?.phone || "");
+  const note = escapeHtml(inv.note || "");
+  const statusText = inv.status==="paid" ? "مسددة" : "غير مسددة";
+  const paidAt = inv.paidAt ? escapeHtml(inv.paidAt) : "-";
+
+  const itemsRows = (inv.items||[]).map(it => `
+    <tr>
+      <td>${escapeHtml(it.name||"")}</td>
+      <td style="text-align:left">${fmtMoney(it.amount)}</td>
+    </tr>
+  `).join("");
+
+  return `
+    <div class="card" style="background:transparent; border:none; box-shadow:none">
+      <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap">
+        <div>
+          <div style="font-size:18px; font-weight:900">${bName}</div>
+          <div class="muted" style="margin-top:4px">فاتورة سكن</div>
+        </div>
+        <div style="text-align:left">
+          <div><b>رقم الفاتورة:</b> ${escapeHtml(inv.no)}</div>
+          <div><b>تاريخ الفاتورة:</b> ${escapeHtml(inv.date || "")}</div>
+          <div><b>الحالة:</b> ${statusText}</div>
+          <div><b>تاريخ التسديد:</b> ${paidAt}</div>
+          ${isDraft ? `<div class="pill warn" style="margin-top:6px">مسودة (غير محفوظة)</div>` : ""}
+        </div>
+      </div>
+
+      <hr style="border:0; border-top:1px solid rgba(36,58,119,.35); margin:12px 0">
+
+      <div style="display:flex; gap:12px; flex-wrap:wrap">
+        <div class="pill"><b>الساكن:</b>&nbsp; ${rName}</div>
+        <div class="pill"><b>الوحدة:</b>&nbsp; ${rUnit}</div>
+        ${rPhone ? `<div class="pill"><b>هاتف:</b>&nbsp; ${rPhone}</div>` : ""}
+      </div>
+
+      ${note ? `<div style="margin-top:10px"><span class="muted"><b>ملاحظة:</b></span> ${note}</div>` : ""}
+
+      <div style="margin-top:12px; overflow:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>البند</th>
+              <th style="text-align:left">المبلغ</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${itemsRows}
+            <tr>
+              <td><b>المجموع الكلي</b></td>
+              <td style="text-align:left"><b>${fmtMoney(inv.total)}</b></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="muted" style="margin-top:10px; font-size:12px">
+        تم إنشاء هذه الفاتورة عبر نظام كاشير البناية.
+      </div>
+    </div>
+  `;
+}
+
+/** =========================
+ *  إحصاءات
+ *  ========================= */
+function updateStats(){
+  const totalResidents = db.residents.length;
+  const totalInvoices = db.invoices.length;
+  const unpaid = db.invoices.filter(x=>x.status==="unpaid");
+  const paid = db.invoices.filter(x=>x.status==="paid");
+  const unpaidSum = unpaid.reduce((s,x)=> s + Number(x.total||0), 0);
+  const paidSum = paid.reduce((s,x)=> s + Number(x.total||0), 0);
+
+  quickStats.innerHTML = `
+    <div class="totals">
+      <div class="muted">إجمالي السكان</div>
+      <div class="sum">${totalResidents}</div>
+    </div>
+    <div class="totals" style="margin-top:10px">
+      <div class="muted">إجمالي الفواتير</div>
+      <div class="sum">${totalInvoices}</div>
+    </div>
+    <div class="totals" style="margin-top:10px">
+      <div class="muted">غير مسدد (عدد)</div>
+      <div class="sum">${unpaid.length}</div>
+    </div>
+    <div class="totals" style="margin-top:10px">
+      <div class="muted">غير مسدد (مجموع)</div>
+      <div class="sum">${fmtMoney(unpaidSum)}</div>
+    </div>
+    <div class="totals" style="margin-top:10px">
+      <div class="muted">مسدد (مجموع)</div>
+      <div class="sum">${fmtMoney(paidSum)}</div>
+    </div>
+    <div class="note">
+      إذا أردت لاحقاً: تقارير شهرية، تصدير Excel، أو تسجيل دخول… سهل نضيفهم.
+    </div>
+  `;
+}
+
+/** =========================
+ *  أدوات
+ *  ========================= */
+function escapeHtml(str){
+  return String(str||"")
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+function renderAll(){
+  renderResidentSelect();
+  renderResidentsTable();
+  renderInvoicesTable();
+  renderPaid();
+  renderSettings();
+  updateStats();
+  nextInvoiceNoEl.textContent = nextInvoiceNo();
+  if(selectedInvoiceId) selectInvoice(selectedInvoiceId);
+}
+
+/** =========================
+ *  تشغيل أولي
+ *  ========================= */
+function init(){
+  invoiceDate.value = todayISO();
+  nextInvoiceNoEl.textContent = nextInvoiceNo();
+  renderDraftItems();
+  renderAll();
+}
+init();
+</script>
+</body>
+</html>
